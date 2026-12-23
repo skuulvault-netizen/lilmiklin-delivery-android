@@ -93,9 +93,10 @@ class _DeliveryHomePageState extends State<DeliveryHomePage> {
       final me = await db.from('staff').select('is_owner,active').eq('user_id',uid).maybeSingle();
       if (me == null || me['active'] != true) throw Exception('Your staff account is inactive. Contact the owner.');
       owner = me['is_owner'] == true;
-      var q = db.from('deliveries').select().order('created_at',ascending:false);
-      if (!owner) q = q.eq('worker_id',uid);
-      deliveries = List<Map<String,dynamic>>.from(await q);
+      final rows = owner
+        ? await db.from('deliveries').select().order('created_at',ascending:false)
+        : await db.from('deliveries').select().eq('worker_id',uid).order('created_at',ascending:false);
+      deliveries = List<Map<String,dynamic>>.from(rows);
       if (owner) staff = List<Map<String,dynamic>>.from(await db.from('staff').select('user_id,name,is_owner,active').eq('active',true).order('name'));
     } catch(e) { error = e.toString().replaceFirst('Exception: ',''); }
     finally { if(mounted) setState(() => loading = false); }
@@ -213,7 +214,7 @@ class DeliveryCard extends StatelessWidget {
         if(owner) OutlinedButton.icon(onPressed:onAssign,icon:const Icon(Icons.person_add_alt_1,size:16),label:const Text('Assign')),
       ]),
       const SizedBox(height:8),
-      DropdownButtonFormField<String>(value:statuses.contains(status)?status:'pending',decoration:const InputDecoration(labelText:'Update delivery status',border:OutlineInputBorder(),isDense:true),items:statuses.map((s)=>DropdownMenuItem(value:s,child:Text(label(s)))).toList(),onChanged:onStatus),
+      DropdownButtonFormField<String>(value:statuses.contains(status)?status:'pending',decoration:const InputDecoration(labelText:'Update delivery status',border:OutlineInputBorder(),isDense:true),items:statuses.map((s)=>DropdownMenuItem(value:s,child:Text(label(s)))).toList(),onChanged:(s){if(s!=null) onStatus(s);}),
     ])));
   }
 }
