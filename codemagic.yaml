@@ -2,8 +2,10 @@ workflows:
   lilmiklin-delivery-android:
     name: LilMiklin Delivery Android
     max_build_duration: 60
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     environment:
+      groups:
+        - lilmiklin_delivery
       flutter: stable
     scripts:
       - name: Generate Android platform files if missing
