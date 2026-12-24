@@ -278,7 +278,7 @@ class _DeliveryQrScannerState extends State<DeliveryQrScanner> {
     appBar:AppBar(title:const Text('Scan delivery QR')),
     body:MobileScanner(onDetect:(capture){
       if(handled) return;
-      final value=capture.barcodes.firstOrNull?.rawValue;
+      final value=capture.barcodes.isEmpty?null:capture.barcodes.first.rawValue;
       if(value!=null && value.isNotEmpty){handled=true;Navigator.pop(context,value);}
     }),
   );
