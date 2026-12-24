@@ -87,6 +87,23 @@ class _DeliveryHomePageState extends State<DeliveryHomePage> {
   List<Map<String,dynamic>> deliveries = [], staff = [];
   final statuses = const ['pending','assigned','accepted','picked_up','on_the_way','delivered','failed','cancelled'];
   String newCode() => List.generate(16, (_) => Random.secure().nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  Future<void> sendCustomerSms(String phone, String message) async {
+    final recipient = phone.trim();
+    if (recipient.isEmpty) return;
+    try {
+      final response = await db.functions.invoke('mnotify', body: {
+        'action': 'send', 'recipient': recipient, 'message': message,
+      });
+      final data = Map<String, dynamic>.from(response.data as Map);
+      if (data['success'] != true) throw Exception(data['error'] ?? 'SMS was not accepted');
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Delivery saved, but customer SMS failed: $e')),
+        );
+      }
+    }
+  }
   @override
   void initState() { super.initState(); load(); }
   String label(String s) => s.replaceAll('_',' ').split(' ').map((p) => p.isEmpty ? p : p[0].toUpperCase()+p.substring(1)).join(' ');
@@ -112,7 +129,7 @@ class _DeliveryHomePageState extends State<DeliveryHomePage> {
     if(s=='picked_up') data['picked_up_at']=now;
     if(s=='delivered') data['delivered_at']=now;
     if(s=='failed') data['failed_at']=now;
-    try { await db.from('deliveries').update(data).eq('id',d['id']); await load(); }
+    try { await db.from('deliveries').update(data).eq('id',d['id']); await sendCustomerSms((d['phone']??'').toString(), 'Golden Trust Enterprise: Your delivery status is now '+label(s)+'.'); await load(); }
     catch(e) { if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Update failed: '+e.toString()))); }
   }
   Future<void> createDelivery() async {
@@ -140,6 +157,7 @@ class _DeliveryHomePageState extends State<DeliveryHomePage> {
               'pickup_verification_code':newCode(),'delivery_verification_code':newCode(),
               'assigned_by':db.auth.currentUser!.id,'assigned_at':worker==null?null:DateTime.now().toUtc().toIso8601String(),'notes':notes.text.trim()
             });
+            await sendCustomerSms(phone.text, 'Golden Trust Enterprise: Your delivery request has been received. We will update you as it progresses.');
             if(ctx.mounted) Navigator.pop(ctx);
             await load();
           } catch(e) { if(ctx.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('Save failed: '+e.toString()))); }
@@ -193,6 +211,7 @@ class _DeliveryHomePageState extends State<DeliveryHomePage> {
         if(d['pickup_verified_at']==null) throw Exception('Pickup must be verified before delivery handover.');
         await db.from('deliveries').update({'delivery_verified_at':now,'status':'delivered','delivered_at':now,'updated_at':now}).eq('id',d['id']);
       }
+      await sendCustomerSms((d['phone']??'').toString(), 'Golden Trust Enterprise: Your delivery has been '+(d['pickup_verification_code']==token?'picked up.':'delivered successfully.') );
       await load();
       if(mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content:Text('QR verified for '+(d['customer']??'delivery').toString()+'.')));
     } catch(e) {
