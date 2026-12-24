@@ -20,7 +20,7 @@ class LilMiklinDeliveryApp extends StatelessWidget {
   const LilMiklinDeliveryApp({super.key});
   @override
   Widget build(BuildContext context) => MaterialApp(
-    title: 'LilMiklin Delivery', debugShowCheckedModeBanner: false,
+    title: 'Golden Trust Enterprise', debugShowCheckedModeBanner: false,
     theme: ThemeData(colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF2457A6)), useMaterial3: true),
     home: supabaseUrl.isEmpty || supabaseAnonKey.isEmpty ? const SetupPage() : const AuthGate(),
   );
@@ -67,13 +67,13 @@ class _StaffSignInPageState extends State<StaffSignInPage> {
     padding: const EdgeInsets.all(24), child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 420),
     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       const Icon(Icons.local_shipping_outlined, size: 64, color: Color(0xFF2457A6)),
-      const SizedBox(height: 16), const Text('LilMiklin Delivery', textAlign: TextAlign.center, style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
+      const SizedBox(height: 16), const Text('Golden Trust Enterprise', textAlign: TextAlign.center, style: TextStyle(fontSize: 27, fontWeight: FontWeight.bold)),
       const Text('Owner & Delivery Staff Portal', textAlign: TextAlign.center), const SizedBox(height: 30),
       TextField(controller: email, keyboardType: TextInputType.emailAddress, decoration: const InputDecoration(labelText: 'Staff email', border: OutlineInputBorder())),
       const SizedBox(height: 14), TextField(controller: password, obscureText: true, decoration: const InputDecoration(labelText: 'Password', border: OutlineInputBorder())),
       if (error != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text(error!, style: const TextStyle(color: Colors.red))),
       const SizedBox(height: 20), FilledButton(onPressed: busy ? null : signIn, child: Text(busy ? 'Signing in…' : 'Sign in')),
-      const SizedBox(height: 16), const Text('Authorized LilMiklin owner and staff only. Customers do not sign in.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
+      const SizedBox(height: 16), const Text('Authorized Golden Trust Enterprise owner and staff only. Customers do not sign in.', textAlign: TextAlign.center, style: TextStyle(fontSize: 12)),
     ]))))));
 }
 class DeliveryHomePage extends StatefulWidget {
@@ -217,7 +217,7 @@ class _DeliveryHomePageState extends State<DeliveryHomePage> {
     final active=deliveries.where((d)=>!['delivered','cancelled','failed'].contains(d['status'])).length;
     final done=deliveries.where((d)=>d['status']=='delivered').length;
     return Scaffold(
-      appBar:AppBar(title:const Text('LilMiklin Delivery'),actions:[IconButton(tooltip:'Notifications',onPressed:openNotifications,icon:const Icon(Icons.notifications_outlined)),if(owner) IconButton(tooltip:'Staff performance',onPressed:openPerformance,icon:const Icon(Icons.assessment_outlined)),if(!owner) IconButton(tooltip:'Scan verification QR',onPressed:scanVerification,icon:const Icon(Icons.qr_code_scanner)),IconButton(onPressed:load,icon:const Icon(Icons.refresh)),IconButton(onPressed:()=>db.auth.signOut(),icon:const Icon(Icons.logout))]),
+      appBar:AppBar(title:const Text('Golden Trust Enterprise'),actions:[IconButton(tooltip:'Notifications',onPressed:openNotifications,icon:const Icon(Icons.notifications_outlined)),if(owner) IconButton(tooltip:'Staff performance',onPressed:openPerformance,icon:const Icon(Icons.assessment_outlined)),if(!owner) IconButton(tooltip:'Scan verification QR',onPressed:scanVerification,icon:const Icon(Icons.qr_code_scanner)),IconButton(onPressed:load,icon:const Icon(Icons.refresh)),IconButton(onPressed:()=>db.auth.signOut(),icon:const Icon(Icons.logout))]),
       floatingActionButton:owner?FloatingActionButton.extended(onPressed:createDelivery,icon:const Icon(Icons.add),label:const Text('New delivery')):null,
       body:loading?const Center(child:CircularProgressIndicator()):error!=null?Center(child:Padding(padding:const EdgeInsets.all(24),child:Column(mainAxisSize:MainAxisSize.min,children:[Text(error!,textAlign:TextAlign.center),FilledButton(onPressed:load,child:const Text('Retry'))]))):
       RefreshIndicator(onRefresh:load,child:ListView(padding:const EdgeInsets.fromLTRB(16,12,16,90),children:[
